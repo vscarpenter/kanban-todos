@@ -52,3 +52,4 @@ next-env.d.ts
 WARP.md
 AGENTS.md
 sync.md
+preflight.yml
