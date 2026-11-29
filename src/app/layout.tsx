@@ -6,12 +6,16 @@ import PwaUpdater from "@/components/PwaUpdater";
 import InstallPWA from "@/components/InstallPWA";
 import { IOSClassProvider } from "@/components/IOSClassProvider";
 import { NotificationProvider } from "@/components/NotificationProvider";
+import { SITE_URL, serializeJsonLd, webApplicationJsonLd } from "@/lib/seo";
 
 // Inkwell rule #5: platform fonts only — no Google Fonts. The font stacks
 // (--font-sans, --font-serif, --font-mono) are defined in globals.css.
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://cascade.vinny.dev"),
+  metadataBase: new URL(SITE_URL),
+  // "./" resolves against each route's own path, so every page declares
+  // itself canonical instead of inheriting the home page URL.
+  alternates: { canonical: "./" },
   title: "Cascade - Task Management",
   description: "Privacy-first, accessible kanban board task management system",
   keywords: ["kanban", "task management", "productivity", "privacy-first", "offline"],
@@ -43,7 +47,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://cascade.vinny.dev",
+    url: SITE_URL,
     siteName: "Cascade",
     title: "Cascade - Privacy-First Task Management",
     description: "A beautiful, accessible kanban board for managing your tasks. 100% client-side, privacy-first, and works offline.",
@@ -100,6 +104,13 @@ export default function RootLayout({
         <meta name="msapplication-tap-highlight" content="no" />
       </head>
       <body className="font-sans antialiased">
+        {/* React would HTML-escape a text child and corrupt the JSON. The
+            input is a constant, and serializeJsonLd escapes "<". */}
+        <script
+          type="application/ld+json"
+          // eslint-disable-next-line react/no-danger
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(webApplicationJsonLd) }}
+        />
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>
