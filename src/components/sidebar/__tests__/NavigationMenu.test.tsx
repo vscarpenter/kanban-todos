@@ -29,6 +29,7 @@ describe('NavigationMenu', () => {
     expect(screen.getByText('Settings')).toBeInTheDocument();
     expect(screen.getByText('User Guide')).toBeInTheDocument();
     expect(screen.getByText('Privacy Policy')).toBeInTheDocument();
+    expect(screen.getByText('Terms of Service')).toBeInTheDocument();
     expect(screen.getByText('About Cascade')).toBeInTheDocument();
   });
 
@@ -67,6 +68,16 @@ describe('NavigationMenu', () => {
 
     expect(openSpy).toHaveBeenCalledWith('/privacy/', '_blank');
     expect(handlers.onSettings).not.toHaveBeenCalled();
+  });
+
+  it('opens the terms of service in a new tab instead of calling a prop', () => {
+    const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null);
+    const handlers = renderMenu();
+
+    fireEvent.click(screen.getByText('Terms of Service'));
+
+    expect(openSpy).toHaveBeenCalledWith('/terms/', '_blank');
+    expect(handlers.onArchive).not.toHaveBeenCalled();
   });
 
   it('opens the about page in a new tab instead of calling a prop', () => {

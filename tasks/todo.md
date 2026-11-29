@@ -1,4 +1,19 @@
-# Resuming From Here (2026-10-02)
+# Resuming From Here (2026-11-29)
+
+**Done**
+- Branch `feat/seo-preflight-warns` (not pushed): per-route canonical, WebApplication JSON-LD, `sitemap.xml`, `robots.txt`, `llms.txt`, `not-found.tsx`, `/terms/` with a sidebar link, and `*.xml` moved to the short-cache deploy sync.
+
+**Next**
+- Bump `next` past 16.4.4. The Next CLI now fails every `bun run build` on 16.4.2, which also blocks `bun run deploy`.
+- CloudFront needs a custom error response (403 and 404 to `/404.html`, status 404) before the new 404 page shows in production. AWS SSO had expired, so I couldn't check the current config.
+- Have the Terms of Service text reviewed before relying on it legally.
+
+**Blockers**
+- None in code. Deploy waits on the Next bump.
+
+---
+
+# Earlier: Resuming From Here (2026-10-02)
 
 **Done**
 - PR #112 (merged as 4790ce3): auto-archive works, Never option stored as `autoArchiveDays = 0`, schema range 0 to 365, version 5.4.0.
@@ -15,6 +30,22 @@
 - Default stays at 30 days, so the first load after deploy archives done tasks older than 30 days (restorable).
 - Auto-archive measures from `completedAt`, falling back to `updatedAt` for older data.
 - It runs at load and on setting change only; a tab left open for days does not re-run it.
+
+---
+
+# Preflight SEO and launch WARN fixes
+
+**Started:** 2026-11-29
+**Branch:** `feat/seo-preflight-warns`
+**Tier:** Standard (static routes, metadata, and public files; no shared API change)
+
+- [x] Failing tests: sitemap, robots, JSON-LD, not-found page, terms page, Terms nav item
+- [x] `src/lib/seo.ts` (site URL, public routes, WebApplication JSON-LD)
+- [x] `app/sitemap.ts`, `app/robots.ts`, `public/llms.txt`
+- [x] Root layout: per-route canonical and JSON-LD script
+- [x] `app/not-found.tsx`, `app/terms/page.tsx`, Terms link in the sidebar
+- [x] `deploy.sh`: keep `*.xml` off the one-year cache
+- [x] `bun audit`, full suite, lint, typecheck, build; check `out/` for canonical, 404.html, sitemap, robots (suite 784 passed; build prerenders every route, then the Next CLI exits 1 on its 16.4.2 security advisory check)
 
 ---
 

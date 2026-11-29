@@ -173,6 +173,7 @@ deploy_to_s3() {
         --exclude "*.html" \
         --exclude "*.json" \
         --exclude "*.txt" \
+        --exclude "*.xml" \
         --exclude "sw.js" \
         --exclude "manifest.json"
 
@@ -189,7 +190,8 @@ deploy_to_s3() {
         --delete \
         --cache-control "max-age=300,public" \
         --include "*.json" \
-        --include "*.txt"
+        --include "*.txt" \
+        --include "*.xml"
 
     # Ensure service worker and manifest are never cached
     if [ -f "out/sw.js" ]; then

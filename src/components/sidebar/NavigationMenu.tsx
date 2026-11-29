@@ -7,6 +7,7 @@ import {
   Download,
   Upload,
   Shield,
+  FileText,
   Info,
 } from "@/lib/icons";
 
@@ -57,6 +58,7 @@ export function NavigationMenu({
       <NavItem icon={Settings} label="Settings" onClick={onSettings} />
       <NavItem icon={HelpCircle} label="User Guide" onClick={onUserGuide} />
       <NavItem icon={Shield} label="Privacy Policy" onClick={() => window.open("/privacy/", "_blank")} />
+      <NavItem icon={FileText} label="Terms of Service" onClick={() => window.open("/terms/", "_blank")} />
       <NavItem icon={Info} label="About Cascade" onClick={() => window.open("/about/", "_blank")} />
     </div>
   );

@@ -4,6 +4,7 @@ import Home from '@/app/page'
 import AboutPage from '@/app/about/page'
 import InstallPage from '@/app/install/page'
 import PrivacyPage from '@/app/privacy/page'
+import TermsPage from '@/app/terms/page'
 
 // Mock the components that are imported
 vi.mock('@/components/KanbanBoard', () => ({
@@ -190,5 +191,30 @@ describe('Privacy Page', () => {
     expect(screen.getByText('100% Local Storage')).toBeInTheDocument()
     expect(screen.getByText('No Data Collection')).toBeInTheDocument()
     expect(screen.getByText('Open Source')).toBeInTheDocument()
+  })
+})
+
+describe('Terms Page', () => {
+  it('renders the terms of service heading', () => {
+    render(<TermsPage />)
+    expect(screen.getByRole('heading', { level: 1, name: 'Terms of Service' })).toBeInTheDocument()
+  })
+
+  it('includes back to app button', () => {
+    render(<TermsPage />)
+    expect(screen.getByText('Back to App')).toBeInTheDocument()
+  })
+
+  it('covers local data, warranty, and changes to the terms', () => {
+    render(<TermsPage />)
+    expect(screen.getByRole('heading', { name: 'Your data stays in your browser' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'No warranty' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Changes to these terms' })).toBeInTheDocument()
+  })
+
+  it('links to the privacy policy', () => {
+    render(<TermsPage />)
+    // next/link only appends the trailing slash in a real build (trailingSlash: true).
+    expect(screen.getByRole('link', { name: 'Privacy Policy' }).getAttribute('href')).toMatch(/^\/privacy\/?$/)
   })
 })
