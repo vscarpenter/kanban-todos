@@ -1,8 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Menu, X } from "@/lib/icons";
 import { SidebarHeader } from "./sidebar/SidebarHeader";
 import { BoardsList } from "./sidebar/BoardsList";
 import { NavigationMenu } from "./sidebar/NavigationMenu";
@@ -19,15 +17,12 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
 
   return (
     <>
-      <Button
-        variant="ghost"
-        size="sm"
-        className="fixed top-4 left-4 z-50 min-h-[45px] min-w-[45px] md:hidden"
-        onClick={onToggle}
-        aria-label={isOpen ? "Close sidebar" : "Open sidebar"}
-      >
-        {isOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-      </Button>
+      {isOpen && (
+        <div
+          className="fixed inset-0 z-30 bg-black/20 backdrop-blur-[1px] pointer-events-none md:hidden"
+          aria-hidden="true"
+        />
+      )}
 
       <aside
         className={[
@@ -38,7 +33,7 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
         ].join(" ")}
         style={{
           background: "var(--paper-1)",
-          borderRight: "1px solid var(--hairline-strong)",
+          borderRight: "1.5px solid var(--hairline-strong)",
         }}
       >
         <SidebarHeader onToggle={onToggle} />

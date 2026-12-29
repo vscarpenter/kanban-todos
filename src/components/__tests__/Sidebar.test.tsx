@@ -95,25 +95,24 @@ describe('Sidebar', () => {
     expect(screen.getByTestId('version-footer')).toBeInTheDocument()
   })
 
-  it('shows close icon when sidebar is open on mobile', () => {
-    render(<Sidebar isOpen={true} onToggle={vi.fn()} />)
-    expect(screen.getByTestId('close-icon')).toBeInTheDocument()
+  it('renders a mobile backdrop when open', () => {
+    const { container } = render(<Sidebar isOpen={true} onToggle={vi.fn()} />)
+
+    const backdrop = container.querySelector('.fixed.inset-0')
+    expect(backdrop).toBeInTheDocument()
   })
 
-  it('shows menu icon when sidebar is closed on mobile', () => {
-    render(<Sidebar isOpen={false} onToggle={vi.fn()} />)
-    expect(screen.getByTestId('menu-icon')).toBeInTheDocument()
+  it('does not render a backdrop when closed', () => {
+    const { container } = render(<Sidebar isOpen={false} onToggle={vi.fn()} />)
+    expect(container.querySelector('.fixed.inset-0')).not.toBeInTheDocument()
   })
 
-  it('calls onToggle when mobile toggle button is clicked', () => {
+  it('calls onToggle when the header toggle is clicked', () => {
     const onToggle = vi.fn()
     render(<Sidebar isOpen={true} onToggle={onToggle} />)
-    
-    const closeButton = screen.getByTestId('close-icon').closest('button')
-    if (closeButton) {
-      fireEvent.click(closeButton)
-      expect(onToggle).toHaveBeenCalled()
-    }
+
+    fireEvent.click(screen.getByText('Toggle'))
+    expect(onToggle).toHaveBeenCalledTimes(1)
   })
 
   it('opens create board dialog when create board button is clicked', () => {

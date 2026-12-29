@@ -24,10 +24,21 @@ export function useSearchState() {
   const [isUserTyping, setIsUserTyping] = useState(false);
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const prevFiltersRef = useRef(filters);
+  const filtersRef = useRef(filters);
+  const searchValueRef = useRef(filters.search);
+  const hasPendingSearchRef = useRef(false);
   const hasInitializedScopeRef = useRef(false);
 
   // Derive localFilters from store filters - always in sync
   const localFilters = useMemo(() => filters, [filters]);
+
+  useEffect(() => {
+    filtersRef.current = filters;
+  }, [filters]);
+
+  useEffect(() => {
+    searchValueRef.current = searchValue;
+  }, [searchValue]);
 
   // Sync search value from store when user is not typing and filters changed
   useEffect(() => {
@@ -62,6 +73,11 @@ export function useSearchState() {
   }, []);
 
   const handleSearch = () => {
+    if (typingTimeoutRef.current) {
+      clearTimeout(typingTimeoutRef.current);
+      typingTimeoutRef.current = null;
+    }
+    hasPendingSearchRef.current = false;
     setFilters({ ...localFilters, search: searchValue });
   };
 
@@ -85,12 +101,20 @@ export function useSearchState() {
   };
 
   const handleClearFilters = () => {
+    if (typingTimeoutRef.current) {
+      clearTimeout(typingTimeoutRef.current);
+      typingTimeoutRef.current = null;
+    }
+    hasPendingSearchRef.current = false;
+    searchValueRef.current = '';
     setIsUserTyping(false);
     clearFilters();
     setSearchValue('');
   };
 
   const handleSearchInputChange = (value: string) => {
+    hasPendingSearchRef.current = true;
+    searchValueRef.current = value;
     setIsUserTyping(true);
     setSearchValue(value);
 
@@ -99,15 +123,35 @@ export function useSearchState() {
     }
 
     typingTimeoutRef.current = setTimeout(() => {
+      typingTimeoutRef.current = null;
+      hasPendingSearchRef.current = false;
       setIsUserTyping(false);
-    }, 1000);
+      setFilters({ ...filtersRef.current, search: value });
+    }, 250);
+  };
+
+  const handleClearSearchText = () => {
+    if (typingTimeoutRef.current) {
+      clearTimeout(typingTimeoutRef.current);
+      typingTimeoutRef.current = null;
+    }
+    hasPendingSearchRef.current = false;
+    searchValueRef.current = '';
+    setIsUserTyping(false);
+    setSearchValue('');
+    setFilters({ ...filtersRef.current, search: '' });
   };
 
   const handleInputBlur = () => {
     if (typingTimeoutRef.current) {
       clearTimeout(typingTimeoutRef.current);
+      typingTimeoutRef.current = null;
     }
     setIsUserTyping(false);
+    if (hasPendingSearchRef.current) {
+      hasPendingSearchRef.current = false;
+      setFilters({ ...filtersRef.current, search: searchValueRef.current });
+    }
   };
 
   const hasActiveFilters = filters.search || filters.status || filters.priority || filters.tags.length > 0;
@@ -133,6 +177,7 @@ export function useSearchState() {
     handleScopeToggle,
     handleClearFilters,
     handleSearchInputChange,
+    handleClearSearchText,
     handleInputBlur,
     setIsUserTyping,
     setSearchValue,

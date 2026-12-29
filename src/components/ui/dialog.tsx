@@ -6,10 +6,17 @@ import { XIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
+const DialogOpenContext = React.createContext<boolean | undefined>(undefined)
+
 function Dialog({
+  open,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Root>) {
-  return <DialogPrimitive.Root data-slot="dialog" {...props} />
+  return (
+    <DialogOpenContext.Provider value={open}>
+      <DialogPrimitive.Root data-slot="dialog" open={open} {...props} />
+    </DialogOpenContext.Provider>
+  )
 }
 
 function DialogPortal({
@@ -26,7 +33,7 @@ function DialogOverlay({
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
       className={cn(
-        "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 backdrop-blur-[4px]",
+        "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:fill-mode-forwards data-[state=closed]:!pointer-events-none fixed inset-0 z-50 backdrop-blur-[4px]",
         className
       )}
       style={{ background: "rgba(28, 26, 23, 0.32)" }}
@@ -39,20 +46,52 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  onPointerDownOutside,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
 }) {
+  const isOpen = React.useContext(DialogOpenContext)
+  // Guard against a Radix DismissableLayer race when a closing dialog stays
+  // mounted during its 180ms exit animation: a pointerdown outside the closing
+  // dialog (e.g. clicking Cancel on a parent dialog) can reopen it on click,
+  // and DismissableLayer's deferred click handler then immediately fires
+  // onDismiss() on the newly reopened dialog.
+  const blockClosedPointerDownRef = React.useRef(false)
+
+  React.useEffect(() => {
+    if (isOpen !== false) return
+    let resetTimer: number | undefined
+    const handlePointerDownCapture = () => {
+      blockClosedPointerDownRef.current = true
+      window.clearTimeout(resetTimer)
+      resetTimer = window.setTimeout(() => {
+        blockClosedPointerDownRef.current = false
+      }, 0)
+    }
+    document.addEventListener("pointerdown", handlePointerDownCapture, true)
+    return () => {
+      window.clearTimeout(resetTimer)
+      document.removeEventListener("pointerdown", handlePointerDownCapture, true)
+    }
+  }, [isOpen])
+
   return (
     <DialogPortal data-slot="dialog-portal">
       <DialogOverlay />
       <DialogPrimitive.Content
         data-slot="dialog-content"
+        onPointerDownOutside={(event) => {
+          if (blockClosedPointerDownRef.current || isOpen === false) {
+            event.preventDefault()
+          }
+          onPointerDownOutside?.(event)
+        }}
         className={cn(
           // Custom enter/exit motion (see globals.css .cascade-dialog-content):
           // single keyframe handles both opacity + translateY so we don't race
           // Tailwind's animate-in / fade-out-0 utilities.
-          "cascade-dialog-content fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 p-6 sm:max-w-lg",
+          "cascade-dialog-content data-[state=closed]:!pointer-events-none fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 p-6 sm:max-w-lg",
           className
         )}
         style={{

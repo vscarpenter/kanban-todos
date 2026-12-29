@@ -139,7 +139,7 @@ export function TaskDialogForm({
               value={formData.priority}
               onValueChange={(value: Task["priority"]) => onFormDataChange("priority", value)}
             >
-              <SelectTrigger>
+              <SelectTrigger id="priority">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

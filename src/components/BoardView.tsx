@@ -113,7 +113,7 @@ export function BoardView() {
 
   return (
     <BoardNavigationProvider value={handleNavigateToBoard}>
-    <div className="h-full flex flex-col">
+    <div className="min-h-full lg:h-full flex flex-col">
       <BoardHeader
         board={currentBoard}
         isCrossBoardSearch={isCrossBoardSearch}
@@ -123,7 +123,7 @@ export function BoardView() {
         onCreateTask={() => handleAddTask('todo')}
       />
 
-      <div className="pb-5" style={{ background: "var(--paper-0)" }}>
+      <div className="pb-4 sm:pb-5" style={{ background: "var(--paper-0)" }}>
         <BoardStats
           tasks={displayTasks}
           isCrossBoardSearch={isCrossBoardSearch}
@@ -132,7 +132,7 @@ export function BoardView() {
       </div>
 
       {/* Main Content */}
-      <div className="flex-1 px-4 pb-8 sm:px-6 lg:px-8">
+      <div className="flex-1 min-h-0 flex flex-col px-4 pb-6 lg:pb-8 sm:px-6 lg:px-8">
         {/* Empty States */}
         {isCrossBoardSearch && displayTasks.length === 0 && (
           <EmptyState
@@ -161,10 +161,12 @@ export function BoardView() {
 
         {/* Cross-Board Groups */}
         {isCrossBoardSearch && displayTasks.length > 0 && (
-          <CrossBoardGroups
-            boardGroups={boardGroups}
-            onNavigateToBoard={handleNavigateToBoard}
-          />
+          <div className="flex-1 min-h-0 lg:overflow-y-auto">
+            <CrossBoardGroups
+              boardGroups={boardGroups}
+              onNavigateToBoard={handleNavigateToBoard}
+            />
+          </div>
         )}
       </div>
 

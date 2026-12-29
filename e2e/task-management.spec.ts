@@ -1,11 +1,11 @@
-import { test, expect } from './fixtures';
+import { test, expect, column } from './fixtures';
 
 test.describe('Task Management', () => {
   test('loads the kanban board with columns', async ({ page }) => {
     // Check that the main columns are visible
-    await expect(page.getByText('To Do')).toBeVisible();
-    await expect(page.getByText('In Progress')).toBeVisible();
-    await expect(page.getByText('Done')).toBeVisible();
+    await expect(column(page, 'To Do')).toBeVisible();
+    await expect(column(page, 'In Progress')).toBeVisible();
+    await expect(column(page, 'Done')).toBeVisible();
   });
 
   test('can create a new task using the New Task button', async ({ page }) => {

@@ -51,10 +51,9 @@ function KanbanColumn({ title, tasks, status, boards, currentBoardId, highlighte
   return (
     <div
       ref={setNodeRef}
-      className={`kanban-column min-h-0 min-w-full lg:min-w-0 transition-colors duration-200 ${className || ''}`}
-      style={{
-        height: "calc(100vh - 280px)",
-        ...(isOver
+      className={`kanban-column min-h-[340px] lg:min-h-0 lg:h-full min-w-full lg:min-w-0 transition-colors duration-200 ${className || ''}`}
+      style={
+        isOver
           ? {
               borderColor: "var(--accent-400)",
               borderStyle: "dashed",
@@ -62,8 +61,8 @@ function KanbanColumn({ title, tasks, status, boards, currentBoardId, highlighte
               background:
                 "color-mix(in oklab, var(--accent-50) 60%, var(--paper-2))",
             }
-          : undefined),
-      }}
+          : undefined
+      }
     >
       <div className="kanban-column__header">
         <div className="flex items-center gap-2.5 flex-1 min-w-0">

@@ -225,6 +225,95 @@ describe('SearchBar - Cross-board Search', () => {
     expect(mockSetFilters).toHaveBeenCalledWith(expect.objectContaining({ search: 'test' }));
   });
 
-  // Note: the redesign removed the explicit "Search" execute button — search runs as
-  // the user types (debounced) and on Enter. The keyboard test above covers Enter.
+  it('shows inline Open sidebar button when sidebar is collapsed and invokes callback', () => {
+    const onOpenSidebar = vi.fn();
+    render(<SearchBar isSidebarOpen={false} onOpenSidebar={onOpenSidebar} />);
+
+    const openBtn = screen.getByRole('button', { name: 'Open sidebar' });
+    fireEvent.click(openBtn);
+    expect(onOpenSidebar).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows an inline clear button while search text is non-empty', () => {
+    render(<SearchBar />);
+
+    expect(screen.queryByRole('button', { name: 'Clear search text' })).not.toBeInTheDocument();
+
+    const searchInput = screen.getByRole('searchbox');
+    fireEvent.change(searchInput, { target: { value: 'hello' } });
+
+    const clearTextBtn = screen.getByRole('button', { name: 'Clear search text' });
+    fireEvent.click(clearTextBtn);
+    expect(searchInput).toHaveValue('');
+    expect(mockSetFilters).toHaveBeenCalledWith(expect.objectContaining({ search: '' }));
+  });
+
+  it('debounces search input changes after 250ms', () => {
+    vi.useFakeTimers();
+    try {
+      render(<SearchBar />);
+
+      const searchInput = screen.getByRole('searchbox');
+      fireEvent.change(searchInput, { target: { value: 'sprint' } });
+
+      expect(mockSetFilters).not.toHaveBeenCalled();
+
+      vi.advanceTimersByTime(250);
+      expect(mockSetFilters).toHaveBeenCalledWith(expect.objectContaining({ search: 'sprint' }));
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('flushes pending search query immediately on blur instead of dropping it', () => {
+    vi.useFakeTimers();
+    try {
+      render(<SearchBar />);
+
+      const searchInput = screen.getByRole('searchbox');
+      fireEvent.change(searchInput, { target: { value: 'urgent' } });
+      expect(mockSetFilters).not.toHaveBeenCalled();
+
+      fireEvent.blur(searchInput);
+      expect(mockSetFilters).toHaveBeenCalledTimes(1);
+      expect(mockSetFilters).toHaveBeenCalledWith(expect.objectContaining({ search: 'urgent' }));
+
+      // Timer was cleared on blur, so advancing does not trigger a duplicate call
+      vi.advanceTimersByTime(500);
+      expect(mockSetFilters).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('does not trigger setFilters on blur when no search edit is pending', () => {
+    render(<SearchBar />);
+
+    const searchInput = screen.getByRole('searchbox');
+    fireEvent.focus(searchInput);
+    fireEvent.blur(searchInput);
+
+    expect(mockSetFilters).not.toHaveBeenCalled();
+  });
+
+  it('shows and removes inline status and priority chips when the filter popover is closed', () => {
+    mockTaskStore.filters = {
+      search: '',
+      status: 'todo',
+      priority: 'high',
+      tags: [],
+      crossBoardSearch: false,
+    };
+
+    render(<SearchBar />);
+
+    const removeStatus = screen.getByRole('button', { name: 'Remove Status: todo' });
+    const removePriority = screen.getByRole('button', { name: 'Remove Priority: high' });
+
+    fireEvent.click(removeStatus);
+    expect(mockSetFilters).toHaveBeenCalledWith(expect.objectContaining({ status: undefined }));
+
+    fireEvent.click(removePriority);
+    expect(mockSetFilters).toHaveBeenCalledWith(expect.objectContaining({ priority: undefined }));
+  });
 });

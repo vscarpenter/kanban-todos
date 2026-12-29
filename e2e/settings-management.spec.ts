@@ -142,7 +142,7 @@ test.describe('Settings Management', () => {
     await page.getByRole('button', { name: 'Reset Settings' }).click();
     await page.getByRole('button', { name: 'Reset' }).click();
 
-    await expect(page.getByRole('dialog')).toBeHidden();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
 
     await openSettings(page);
     await expect(comboboxFor(page, 'Theme')).toContainText('System');
@@ -194,7 +194,7 @@ test.describe('Settings Management', () => {
 
     await page.getByRole('button', { name: 'Discard' }).click();
 
-    await expect(page.getByRole('dialog')).toBeHidden();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
   });
 
   test('keeps editing when "Keep Editing" is pressed in unsaved changes warning', async ({ page }) => {
@@ -274,5 +274,5 @@ async function cancelOrDiscard(page: Page): Promise<void> {
   if (await discard.isVisible().catch(() => false)) {
     await discard.click();
   }
-  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
 }

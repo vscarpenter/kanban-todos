@@ -822,4 +822,16 @@ describe('boardStore', () => {
       expect(taskDB.addBoard).toHaveBeenCalledTimes(3);
     });
   });
+
+  describe('initializeBoards', () => {
+    it('coalesces concurrent initialization calls so only one default board is created', async () => {
+      const { taskDB } = await import('@/lib/utils/database');
+      const { initializeBoards } = useBoardStore.getState();
+
+      await Promise.all([initializeBoards(), initializeBoards()]);
+
+      expect(taskDB.addBoard).toHaveBeenCalledTimes(1);
+      expect(useBoardStore.getState().boards).toHaveLength(1);
+    });
+  });
 });

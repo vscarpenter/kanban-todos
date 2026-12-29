@@ -98,6 +98,10 @@ interface BoardActions {
   initializeBoards: () => Promise<void>;
 }
 
+// Guard against concurrent initializeBoards calls (e.g. React StrictMode double
+// invocation or overlapping mount effects) creating duplicate default boards.
+let initializeBoardsPromise: Promise<void> | null = null;
+
 // Use satisfies operator (TS 5.0+) for type-safe initial state
 const initialState = {
   boards: [],
@@ -309,30 +313,40 @@ export const useBoardStore = create<BoardState & BoardActions>((set, get) => ({
         importBoards: createImportBoards(set),
         bulkAddBoards: createBulkAddBoards(set),
 
-        initializeBoards: async () => {
-          try {
-            set({ isLoading: true, error: null });
-
-            if (typeof window === 'undefined') {
-              set({ isLoading: false });
-              return;
-            }
-
-            await taskDB.init();
-            const boardsData = await loadAndEnsureDefaultBoard();
-            const processedBoards = await processAndOrderBoards(boardsData);
-            const currentBoardId = await restoreCurrentBoard(processedBoards);
-
-            set({
-              boards: processedBoards.sort((a, b) => a.order - b.order),
-              currentBoardId,
-              isLoading: false
-            });
-          } catch (error) {
-            set({
-              error: error instanceof Error ? error.message : 'Failed to initialize boards',
-              isLoading: false
-            });
+        initializeBoards: () => {
+          if (initializeBoardsPromise) {
+            return initializeBoardsPromise;
           }
+
+          initializeBoardsPromise = (async () => {
+            try {
+              set({ isLoading: true, error: null });
+
+              if (typeof window === 'undefined') {
+                set({ isLoading: false });
+                return;
+              }
+
+              await taskDB.init();
+              const boardsData = await loadAndEnsureDefaultBoard();
+              const processedBoards = await processAndOrderBoards(boardsData);
+              const currentBoardId = await restoreCurrentBoard(processedBoards);
+
+              set({
+                boards: processedBoards.sort((a, b) => a.order - b.order),
+                currentBoardId,
+                isLoading: false
+              });
+            } catch (error) {
+              set({
+                error: error instanceof Error ? error.message : 'Failed to initialize boards',
+                isLoading: false
+              });
+            } finally {
+              initializeBoardsPromise = null;
+            }
+          })();
+
+          return initializeBoardsPromise;
         },
 }));

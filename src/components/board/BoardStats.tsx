@@ -69,12 +69,12 @@ export function BoardStats({ tasks, isCrossBoardSearch, boardGroups = EMPTY_BOAR
   );
 
   return (
-    <div className="px-8">
+    <div className="px-4 sm:px-6 lg:px-8">
       <div
         className="stats-pill"
         style={{
           background: "var(--paper-card)",
-          border: "1px solid var(--hairline-strong)",
+          border: "1.5px solid var(--hairline-strong)",
           boxShadow: "var(--shadow-xs)",
           padding: "4px",
           borderRadius: "10px",

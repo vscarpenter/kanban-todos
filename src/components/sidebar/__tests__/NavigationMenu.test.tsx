@@ -27,10 +27,23 @@ describe('NavigationMenu', () => {
     expect(screen.getByText('Import Data')).toBeInTheDocument();
     expect(screen.getByText('Archive')).toBeInTheDocument();
     expect(screen.getByText('Settings')).toBeInTheDocument();
+    expect(screen.getByText('Keyboard Shortcuts')).toBeInTheDocument();
     expect(screen.getByText('User Guide')).toBeInTheDocument();
     expect(screen.getByText('Privacy Policy')).toBeInTheDocument();
     expect(screen.getByText('Terms of Service')).toBeInTheDocument();
     expect(screen.getByText('About Cascade')).toBeInTheDocument();
+  });
+
+  it('dispatches show-keyboard-shortcuts when Keyboard Shortcuts is clicked', () => {
+    const listener = vi.fn();
+    document.addEventListener('show-keyboard-shortcuts', listener);
+    try {
+      renderMenu();
+      fireEvent.click(screen.getByText('Keyboard Shortcuts'));
+      expect(listener).toHaveBeenCalledTimes(1);
+    } finally {
+      document.removeEventListener('show-keyboard-shortcuts', listener);
+    }
   });
 
   it('calls the matching callback prop for each callback-driven item, and no others', () => {

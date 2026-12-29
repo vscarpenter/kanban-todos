@@ -77,7 +77,7 @@ export function KanbanBoard({ tasks, onAddTask }: KanbanBoardProps) {
       onDragStart={drag.handleDragStart}
       onDragEnd={drag.handleDragEnd}
     >
-      <div className="flex flex-col gap-4 h-full">
+      <div className="flex flex-col gap-4 flex-1 min-h-0">
         {/* Screen reader announcer for column navigation */}
         <div
           id="mobile-column-announcer"
@@ -104,7 +104,7 @@ export function KanbanBoard({ tasks, onAddTask }: KanbanBoardProps) {
             can drop into another column without needing to tab first.
             Desktop: 3-col grid always. */}
         <div
-          className={`flex lg:grid lg:grid-cols-3 gap-6 min-h-full board-animate-in ${
+          className={`flex lg:grid lg:grid-cols-3 gap-6 flex-1 min-h-0 board-animate-in ${
             drag.isDragging ? 'lg:grid-cols-3 !grid grid-cols-3 !gap-2 scale-[0.85]' : ''
           }`}
           role="region"
