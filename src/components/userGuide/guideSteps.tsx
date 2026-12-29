@@ -1,12 +1,16 @@
 "use client";
 
-import { introBoardSteps } from "./introBoardSteps";
-import { productivitySteps } from "./productivitySteps";
-import { taskWorkflowSteps } from "./taskWorkflowSteps";
-import type { GuideStep } from "./guideStepTypes";
+import { buildIntroBoardSteps } from "./introBoardSteps";
+import { buildProductivitySteps } from "./productivitySteps";
+import { buildTaskWorkflowSteps } from "./taskWorkflowSteps";
+import type { GuideStep, GuideStepActions } from "./guideStepTypes";
 
-export const guideSteps: GuideStep[] = [
-  ...introBoardSteps,
-  ...taskWorkflowSteps,
-  ...productivitySteps,
-];
+export function buildGuideSteps(actions: GuideStepActions = {}): GuideStep[] {
+  return [
+    ...buildIntroBoardSteps(actions),
+    ...buildTaskWorkflowSteps(),
+    ...buildProductivitySteps(actions),
+  ];
+}
+
+export const guideSteps: GuideStep[] = buildGuideSteps();
