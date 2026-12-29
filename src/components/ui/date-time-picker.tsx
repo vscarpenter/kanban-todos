@@ -1,8 +1,17 @@
 "use client";
 
 import * as React from "react";
-import { format, parse, startOfDay, addDays, subDays } from "date-fns";
-import { Calendar, Clock } from "lucide-react";
+import {
+  format,
+  parse,
+  startOfDay,
+  startOfMonth,
+  addDays,
+  subDays,
+  addMonths,
+  subMonths,
+} from "date-fns";
+import { Calendar, ChevronLeft, ChevronRight, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -39,14 +48,18 @@ export function DateTimePicker({
     return "09:00";
   });
   const [today, setToday] = React.useState<Date | null>(null);
+  const [viewMonth, setViewMonth] = React.useState<Date | null>(null);
 
   // Client-only mount; calendar header and "today" highlighting must use the
   // user's clock, not the build-time clock baked into static export.
   // react-doctor-disable-next-line react-doctor/rendering-hydration-no-flicker
   React.useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setToday(new Date());
-  }, []);
+    const now = new Date();
+    /* eslint-disable react-hooks/set-state-in-effect */
+    setToday(now);
+    setViewMonth(value ? startOfMonth(value) : startOfMonth(now));
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Sync the working draft when the controlled `value` prop changes externally.
   React.useEffect(() => {
@@ -54,6 +67,7 @@ export function DateTimePicker({
     setSelectedDate(value);
     if (value) {
       setTimeValue(format(value, "HH:mm"));
+      setViewMonth(startOfMonth(value));
     }
     /* eslint-enable react-hooks/set-state-in-effect */
   }, [value]);
@@ -114,9 +128,9 @@ export function DateTimePicker({
   };
 
   const generateDateGrid = () => {
-    const today = new Date();
-    const currentMonth = today.getMonth();
-    const currentYear = today.getFullYear();
+    const anchor = viewMonth ?? today ?? new Date();
+    const currentMonth = anchor.getMonth();
+    const currentYear = anchor.getFullYear();
     
     // Start from the first day of current month
     const firstDay = new Date(currentYear, currentMonth, 1);
@@ -175,7 +189,7 @@ export function DateTimePicker({
         <Button
           variant="outline"
           className={cn(
-            "w-full justify-start text-left font-normal",
+            "w-full justify-start text-left font-normal bg-surface border-border hover:bg-surface-2",
             !selectedDate && "text-muted-foreground",
             className
           )}
@@ -217,8 +231,30 @@ export function DateTimePicker({
 
           {/* Calendar Grid */}
           <div className="space-y-2">
-            <div className="text-sm font-medium text-center">
-              {today ? format(today, 'MMMM yyyy') : ''}
+            <div className="flex items-center justify-between gap-2">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8"
+                aria-label="Previous month"
+                onClick={() => setViewMonth((prev) => subMonths(prev ?? today ?? new Date(), 1))}
+              >
+                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+              </Button>
+              <div className="text-sm font-medium text-center">
+                {viewMonth ? format(viewMonth, 'MMMM yyyy') : today ? format(today, 'MMMM yyyy') : ''}
+              </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8"
+                aria-label="Next month"
+                onClick={() => setViewMonth((prev) => addMonths(prev ?? today ?? new Date(), 1))}
+              >
+                <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              </Button>
             </div>
 
             {/* Day headers */}
@@ -234,7 +270,8 @@ export function DateTimePicker({
             <div className="grid grid-cols-7 gap-1">
               {generateDateGrid().map((date) => {
                 const dateKey = format(date, 'yyyy-MM-dd');
-                const isCurrentMonth = today ? date.getMonth() === today.getMonth() : false;
+                const activeMonth = viewMonth ?? today;
+                const isCurrentMonth = activeMonth ? date.getMonth() === activeMonth.getMonth() : false;
                 const isSelected = selectedDate && dateKey === format(selectedDate, 'yyyy-MM-dd');
                 const isToday = today ? dateKey === format(today, 'yyyy-MM-dd') : false;
                 const disabled = isDateDisabled(date);

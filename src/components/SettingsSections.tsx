@@ -35,7 +35,7 @@ export function AppearanceSection({ localSettings, updateLocalSetting }: Setting
             value={localSettings.theme}
             onValueChange={(value: Settings['theme']) => updateLocalSetting('theme', value)}
           >
-            <SelectTrigger>
+            <SelectTrigger id="theme">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -68,7 +68,7 @@ export function TaskManagementSection({ localSettings, updateLocalSetting }: Set
             value={localSettings.autoArchiveDays.toString()}
             onValueChange={(value) => updateLocalSetting('autoArchiveDays', parseInt(value))}
           >
-            <SelectTrigger>
+            <SelectTrigger id="autoArchive">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -151,7 +151,7 @@ export function AccessibilitySection({
               updateAccessibilitySetting('fontSize', value)
             }
           >
-            <SelectTrigger>
+            <SelectTrigger id="fontSize">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

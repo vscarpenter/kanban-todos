@@ -15,7 +15,11 @@ export function SearchResultsSummary({
   return (
     <div
       id="search-results"
-      className="absolute top-full left-0 right-0 mt-1 p-2 bg-muted/50 border border-border/50 rounded-md text-xs text-muted-foreground z-10"
+      className="font-mono text-[11.5px] leading-snug"
+      style={{
+        color: "var(--ink-3)",
+        fontFeatureSettings: '"tnum"',
+      }}
       role="status"
       aria-live="polite"
     >

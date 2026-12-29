@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { test, expect } from './fixtures';
+import { test, expect, column } from './fixtures';
 
 test.describe('Error Handling and Validation', () => {
   test('shows validation error for empty task title', async ({ page }) => {
@@ -175,7 +175,7 @@ test.describe('Error Handling and Validation', () => {
   });
 
   test('handles empty state gracefully', async ({ page }) => {
-    await expect(page.getByText('To Do')).toBeVisible();
+    await expect(column(page, 'To Do')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Work Tasks' })).toBeVisible();
   });
 
@@ -192,7 +192,7 @@ test.describe('Error Handling and Validation', () => {
     await expect(page.getByRole('heading', { name: 'Unsaved Changes' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Discard' }).click();
-    await expect(page.getByRole('dialog')).toBeHidden();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
   });
 
   test('date picker placeholder is shown', async ({ page }) => {
@@ -278,7 +278,7 @@ test.describe('Error Handling and Validation', () => {
     await expect(page.getByRole('heading', { name: 'Reset Settings' })).toBeVisible();
 
     await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
-    await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Settings', exact: true })).toBeVisible();
 
     await page.keyboard.press('Escape');
   });

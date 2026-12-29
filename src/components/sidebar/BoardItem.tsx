@@ -55,17 +55,25 @@ export function BoardItem({
         isActive ? "sidebar-item--active" : "hover:bg-[var(--paper-2)]",
       ].join(" ")}
     >
-      {/* Icon tile */}
+      {/* Icon tile — icon inherits high-contrast ink-2; locked board dot stays sharp on the corner */}
       <div
-        className="flex h-[26px] w-[26px] items-center justify-center rounded-md flex-shrink-0"
+        className="relative flex h-[28px] w-[28px] items-center justify-center rounded-md flex-shrink-0"
         style={{
-          background: "var(--paper-2)",
-          border: "1px solid var(--hairline)",
-          color: dotColor,
+          background: isActive ? "var(--paper-2)" : "var(--paper-card)",
+          border: "1.5px solid var(--hairline)",
+          color: "var(--ink-2)",
         }}
       >
         {/* eslint-disable-next-line react-hooks/static-components */}
         <Icon size={14} strokeWidth={1.8} />
+        <span
+          aria-hidden="true"
+          className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full"
+          style={{
+            backgroundColor: dotColor,
+            boxShadow: "0 0 0 1.5px var(--paper-1)",
+          }}
+        />
       </div>
 
       {/* Two-line text */}

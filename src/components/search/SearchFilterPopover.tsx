@@ -12,7 +12,7 @@ interface ActiveFilterChipProps {
   onRemove: () => void;
 }
 
-function ActiveFilterChip({ label, onRemove }: ActiveFilterChipProps) {
+export function ActiveFilterChip({ label, onRemove }: ActiveFilterChipProps) {
   return (
     <span
       className="inline-flex items-center gap-1.5 rounded"
@@ -45,6 +45,7 @@ interface SearchFilterPopoverProps {
   onFilterChange: (key: keyof TaskFilters, value: string | undefined) => void;
   onScopeToggle: (enabled: boolean) => void;
   onClearFilters: () => void;
+  onOpenChange?: (open: boolean) => void;
 }
 
 /**
@@ -56,9 +57,15 @@ export function SearchFilterPopover({
   hasActiveFilters,
   onFilterChange,
   onScopeToggle,
-  onClearFilters
+  onClearFilters,
+  onOpenChange,
 }: SearchFilterPopoverProps) {
   const [isOpen, setIsOpen] = useState(false);
+
+  const handleOpenChange = (nextOpen: boolean) => {
+    setIsOpen(nextOpen);
+    onOpenChange?.(nextOpen);
+  };
   const activeFilterCount =
     (filters.search ? 1 : 0) +
     (filters.status ? 1 : 0) +
@@ -69,7 +76,7 @@ export function SearchFilterPopover({
   const handleClearFilters = () => {
     if (!hasActiveFilters) return;
     onClearFilters();
-    setIsOpen(false);
+    handleOpenChange(false);
   };
 
   const handleClearFiltersKeyDown = (event: React.KeyboardEvent<HTMLSpanElement>) => {
@@ -79,17 +86,17 @@ export function SearchFilterPopover({
   };
 
   return (
-    <Popover open={isOpen} onOpenChange={setIsOpen}>
+    <Popover open={isOpen} onOpenChange={handleOpenChange}>
       <PopoverTrigger asChild>
         <button
           type="button"
           aria-label={`Open filters menu${hasActiveFilters ? ` (${activeFilterCount} active)` : ''}`}
           aria-expanded={isOpen}
           aria-haspopup="dialog"
-          className="inline-flex items-center gap-2 rounded-lg px-4 py-2.5 md:px-3 md:py-2 transition-colors touch-target-mobile"
+          className="inline-flex items-center gap-2 rounded-lg px-3.5 py-2.5 md:px-3 md:py-2 transition-colors touch-target-mobile hover:bg-[var(--paper-1)]"
           style={{
             background: "var(--paper-card)",
-            border: "1px solid var(--hairline-strong)",
+            border: "1.5px solid var(--hairline-strong)",
             boxShadow: "var(--shadow-xs)",
             fontSize: "12.5px",
             fontWeight: 600,

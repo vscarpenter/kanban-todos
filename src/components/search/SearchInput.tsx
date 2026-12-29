@@ -1,6 +1,6 @@
 "use client";
 
-import { Search, Loader2, AlertTriangle, Globe } from "lucide-react";
+import { Search, Loader2, AlertTriangle, Globe, X } from "lucide-react";
 
 interface SearchInputProps {
   searchValue: string;
@@ -13,13 +13,14 @@ interface SearchInputProps {
   hasLargeDataset: boolean;
   tasksLength: number;
   onSearchChange: (value: string) => void;
+  onClearSearch?: () => void;
   onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => void;
   onBlur: () => void;
 }
 
 /**
  * Editorial search input — paper-card surface, ⌘K chip on the right.
- * Icon left, mono shortcut chip right.
+ * Icon left, inline clear action when populated, mono shortcut chip right.
  */
 export function SearchInput({
   searchValue,
@@ -29,16 +30,17 @@ export function SearchInput({
   hasLargeDataset,
   tasksLength,
   onSearchChange,
+  onClearSearch,
   onKeyDown,
   onBlur,
 }: SearchInputProps) {
   return (
     <div className="relative min-w-0 flex-1 max-w-[540px]">
       <div
-        className="flex items-center gap-2 px-3 py-2 rounded-lg transition-colors"
+        className="flex items-center gap-2 px-3 py-2 rounded-lg transition-colors focus-within:border-[var(--accent-500)] focus-within:shadow-[var(--focus)]"
         style={{
           background: "var(--paper-card)",
-          border: `1px solid ${error ? "var(--danger-500)" : "var(--hairline-strong)"}`,
+          border: `1.5px solid ${error ? "var(--danger-500)" : "var(--hairline-strong)"}`,
           boxShadow: "var(--shadow-xs)",
         }}
       >
@@ -78,6 +80,18 @@ export function SearchInput({
             <div title="Searching across all boards">
               <Globe className="h-3.5 w-3.5" style={{ color: "var(--accent-500)" }} />
             </div>
+          )}
+
+          {searchValue.length > 0 && !isSearching && (
+            <button
+              type="button"
+              onClick={onClearSearch ?? (() => onSearchChange(""))}
+              aria-label="Clear search text"
+              className="inline-flex h-5 w-5 items-center justify-center rounded transition-colors hover:bg-[var(--paper-2)]"
+              style={{ color: "var(--ink-3)" }}
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
           )}
 
           <kbd

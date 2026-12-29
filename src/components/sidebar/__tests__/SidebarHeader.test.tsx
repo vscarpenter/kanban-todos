@@ -25,4 +25,15 @@ describe('SidebarHeader', () => {
 
     expect(onToggle).toHaveBeenCalledTimes(1);
   });
+
+  it('renders a mobile close button that calls onToggle without overlapping the brand mark', () => {
+    const onToggle = vi.fn();
+    render(<SidebarHeader onToggle={onToggle} />);
+
+    const closeButton = screen.getByRole('button', { name: 'Close sidebar' });
+    expect(closeButton).toBeInTheDocument();
+
+    fireEvent.click(closeButton);
+    expect(onToggle).toHaveBeenCalledTimes(1);
+  });
 });

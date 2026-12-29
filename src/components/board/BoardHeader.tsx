@@ -34,23 +34,32 @@ export function BoardHeader({
   const dotColor = board ? getDotCssVar(board.dotColor) : "var(--accent-500)";
 
   return (
-    <div className="px-4 pt-7 pb-5 board-animate-in sm:px-6 lg:px-8" style={{ background: "var(--paper-0)" }}>
-      <div className="flex items-start justify-between gap-6">
-        <div className="flex items-start gap-4 min-w-0">
+    <div
+      className="px-4 pt-5 pb-4 board-animate-in sm:px-6 sm:pt-7 sm:pb-5 lg:px-8"
+      style={{ background: "var(--paper-0)" }}
+    >
+      <div className="flex items-start justify-between gap-3 sm:gap-6">
+        <div className="flex items-start gap-3 sm:gap-4 min-w-0">
           {Icon && !isCrossBoardSearch && (
             <div
-              className="flex-shrink-0 flex items-center justify-center rounded-[10px]"
+              className="relative flex-shrink-0 flex items-center justify-center rounded-[10px] h-10 w-10 sm:h-11 sm:w-11"
               style={{
-                width: "44px",
-                height: "44px",
                 background: "var(--paper-card)",
-                border: "1px solid var(--hairline-strong)",
+                border: "1.5px solid var(--hairline-strong)",
                 boxShadow: "var(--shadow-xs)",
-                color: dotColor,
+                color: "var(--ink-2)",
               }}
             >
               {/* eslint-disable-next-line react-hooks/static-components */}
-              <Icon size={22} strokeWidth={1.8} />
+              <Icon size={20} strokeWidth={1.8} />
+              <span
+                aria-hidden="true"
+                className="absolute -bottom-1 -right-1 h-2.5 w-2.5 rounded-full"
+                style={{
+                  backgroundColor: dotColor,
+                  boxShadow: "0 0 0 2px var(--paper-0)",
+                }}
+              />
             </div>
           )}
 
@@ -58,10 +67,8 @@ export function BoardHeader({
             {isCrossBoardSearch ? (
               <>
                 <h1
-                  className="font-serif"
+                  className="font-serif text-[26px] leading-[32px] sm:text-[32px] sm:leading-[38px] lg:text-[36px] lg:leading-[40px]"
                   style={{
-                    fontSize: "36px",
-                    lineHeight: "40px",
                     fontWeight: 400,
                     letterSpacing: "-0.02em",
                     color: "var(--ink-1)",
@@ -71,7 +78,7 @@ export function BoardHeader({
                   <span style={{ color: "var(--accent-500)" }}>.</span>
                 </h1>
                 <p
-                  className="mt-2"
+                  className="mt-1.5 sm:mt-2"
                   style={{ fontSize: "13px", color: "var(--ink-3)" }}
                 >
                   Showing results from{" "}
@@ -89,10 +96,8 @@ export function BoardHeader({
             ) : board ? (
               <>
                 <h1
-                  className="font-serif truncate"
+                  className="font-serif text-[26px] leading-[32px] sm:text-[32px] sm:leading-[38px] lg:text-[36px] lg:leading-[40px] line-clamp-2 sm:line-clamp-none sm:truncate"
                   style={{
-                    fontSize: "36px",
-                    lineHeight: "40px",
                     fontWeight: 400,
                     letterSpacing: "-0.02em",
                     color: "var(--ink-1)",
@@ -102,7 +107,7 @@ export function BoardHeader({
                   <span style={{ color: "var(--accent-500)" }}>.</span>
                 </h1>
                 <p
-                  className="mt-2 truncate"
+                  className="mt-1 sm:mt-2 leading-snug line-clamp-2 sm:truncate"
                   style={{ fontSize: "13px", color: "var(--ink-3)" }}
                 >
                   {board.description ? (

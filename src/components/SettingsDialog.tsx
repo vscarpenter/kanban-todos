@@ -193,12 +193,12 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
   return (
     <>
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-[600px] max-h-[80vh] overflow-y-auto">
-        <DialogHeader>
+      <DialogContent className="sm:max-w-[600px] max-h-[85vh] p-0 flex flex-col gap-0 overflow-hidden">
+        <DialogHeader className="px-6 py-4 border-b border-border flex-shrink-0">
           <DialogTitle>Settings</DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-6">
+        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
           {/* Main Settings Groups */}
           <AppearanceSection
             localSettings={localSettings}
@@ -254,11 +254,11 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
           <div className="space-y-4 pt-6 border-t-2 border-danger/20">
             <div className="flex items-center gap-2">
               <div className="w-2 h-2 bg-danger rounded-full" />
-              <h3 className="text-lg font-medium text-danger">Danger Zone</h3>
+              <h4 className="font-sans text-base font-semibold text-danger">Danger Zone</h4>
             </div>
             <div className="bg-danger/5 border border-danger/20 rounded-lg p-4 space-y-3">
               <div>
-                <h4 className="font-medium text-foreground mb-1">Reset Application</h4>
+                <h5 className="font-medium text-foreground mb-1">Reset Application</h5>
                 <p className="text-sm text-muted mb-3">
                   Permanently delete all data including boards, tasks, and settings. 
                   <strong className="text-danger">This action cannot be undone.</strong>
@@ -274,33 +274,33 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
               </div>
             </div>
           </div>
+        </div>
 
-          {/* Actions */}
-          <div className="flex justify-between pt-6">
+        {/* Sticky Actions Footer */}
+        <div className="flex flex-wrap items-center justify-between gap-2 px-6 py-4 border-t border-border bg-card flex-shrink-0">
+          <Button
+            variant="outline"
+            onClick={() => setShowResetConfirm(true)}
+            disabled={isLoading}
+            className="text-muted hover:text-foreground"
+          >
+            Reset Settings
+          </Button>
+
+          <div className="flex gap-2">
             <Button
               variant="outline"
-              onClick={() => setShowResetConfirm(true)}
+              onClick={() => handleOpenChange(false)}
               disabled={isLoading}
-              className="text-muted hover:text-foreground"
             >
-              Reset Settings
+              Cancel
             </Button>
-
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                onClick={() => handleOpenChange(false)}
-                disabled={isLoading}
-              >
-                Cancel
-              </Button>
-              <Button
-                onClick={handleSave}
-                disabled={isLoading}
-              >
-                {isLoading ? "Saving..." : "Save Changes"}
-              </Button>
-            </div>
+            <Button
+              onClick={handleSave}
+              disabled={isLoading}
+            >
+              {isLoading ? "Saving..." : "Save Changes"}
+            </Button>
           </div>
         </div>
       </DialogContent>

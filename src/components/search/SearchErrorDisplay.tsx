@@ -20,7 +20,7 @@ export function SearchErrorDisplay({
   return (
     <div
       id="search-error"
-      className="absolute top-full left-0 right-0 mt-1 p-3 bg-destructive/10 border border-destructive/20 rounded-md z-10"
+      className="mt-2.5 p-3 bg-destructive/10 border border-destructive/20 rounded-lg"
       role="alert"
       aria-live="polite"
     >

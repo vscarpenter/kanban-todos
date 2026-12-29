@@ -225,6 +225,26 @@ describe('SearchBar - Cross-board Search', () => {
     expect(mockSetFilters).toHaveBeenCalledWith(expect.objectContaining({ search: 'test' }));
   });
 
-  // Note: the redesign removed the explicit "Search" execute button — search runs as
-  // the user types (debounced) and on Enter. The keyboard test above covers Enter.
+  it('shows inline Open sidebar button when sidebar is collapsed and invokes callback', () => {
+    const onOpenSidebar = vi.fn();
+    render(<SearchBar isSidebarOpen={false} onOpenSidebar={onOpenSidebar} />);
+
+    const openBtn = screen.getByRole('button', { name: 'Open sidebar' });
+    fireEvent.click(openBtn);
+    expect(onOpenSidebar).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows an inline clear button while search text is non-empty', () => {
+    render(<SearchBar />);
+
+    expect(screen.queryByRole('button', { name: 'Clear search text' })).not.toBeInTheDocument();
+
+    const searchInput = screen.getByRole('searchbox');
+    fireEvent.change(searchInput, { target: { value: 'hello' } });
+
+    const clearTextBtn = screen.getByRole('button', { name: 'Clear search text' });
+    fireEvent.click(clearTextBtn);
+    expect(searchInput).toHaveValue('');
+    expect(mockSetFilters).toHaveBeenCalledWith(expect.objectContaining({ search: '' }));
+  });
 });

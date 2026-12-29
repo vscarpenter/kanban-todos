@@ -21,22 +21,22 @@ export function DatePresetButton({ label, isActive, onClick }: DatePresetButtonP
       type="button"
       onClick={onClick}
       aria-pressed={isActive}
-      className="inline-flex items-center justify-center rounded-md transition-colors"
+      className="inline-flex items-center justify-center rounded-md transition-colors hover:bg-[var(--paper-1)]"
       style={{
         padding: "8px 10px",
         fontSize: "12px",
         fontWeight: 600,
         ...(isActive
           ? {
-              background: "var(--accent-500)",
-              color: "var(--accent-ink)",
-              border: "1px solid var(--accent-600)",
-              boxShadow: "var(--shadow-sm)",
+              background: "var(--accent-tint)",
+              color: "var(--accent)",
+              border: "1.5px solid var(--accent-strong-border)",
+              boxShadow: "none",
             }
           : {
               background: "var(--paper-card)",
               color: "var(--ink-2)",
-              border: "1px solid var(--hairline-strong)",
+              border: "1.5px solid var(--hairline-strong)",
               boxShadow: "var(--shadow-xs)",
             }),
       }}

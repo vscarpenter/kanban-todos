@@ -364,14 +364,8 @@
 
 .skip-link:focus { top: 6px; }
 
-/* Live regions for announcements */
-[aria-live] {
-  position: absolute;
-  left: -10000px;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-}
+/* Screen-reader-only live regions use `.sr-only` directly so visible
+   status/error banners with aria-live stay on screen. */
 
 /* Keyboard navigation improvements */
 .keyboard-navigation button:focus,
@@ -619,21 +613,21 @@ body,
 
 /* ─── Modal enter/exit motion ─── */
 @keyframes inkwell-dialog-in {
-  from { opacity: 0; transform: translate(-50%, calc(-50% + 8px)); }
-  to   { opacity: 1; transform: translate(-50%, -50%); }
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes inkwell-dialog-out {
-  from { opacity: 1; transform: translate(-50%, -50%); }
-  to   { opacity: 0; transform: translate(-50%, calc(-50% + 8px)); }
+  from { opacity: 1; transform: translateY(0); }
+  to   { opacity: 0; transform: translateY(8px); }
 }
 
 /* Backwards-compat: existing components reference .cascade-dialog-content */
 .cascade-dialog-content[data-state="open"] {
-  animation: inkwell-dialog-in 220ms cubic-bezier(0.2, 0.7, 0.3, 1);
+  animation: inkwell-dialog-in 220ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
 }
 .cascade-dialog-content[data-state="closed"] {
-  animation: inkwell-dialog-out 180ms ease-in;
+  animation: inkwell-dialog-out 180ms ease-in forwards;
 }
 
 /* ─── Card & board animations ─── */

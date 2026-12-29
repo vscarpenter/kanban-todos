@@ -24,10 +24,15 @@ export function useSearchState() {
   const [isUserTyping, setIsUserTyping] = useState(false);
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const prevFiltersRef = useRef(filters);
+  const filtersRef = useRef(filters);
   const hasInitializedScopeRef = useRef(false);
 
   // Derive localFilters from store filters - always in sync
   const localFilters = useMemo(() => filters, [filters]);
+
+  useEffect(() => {
+    filtersRef.current = filters;
+  }, [filters]);
 
   // Sync search value from store when user is not typing and filters changed
   useEffect(() => {
@@ -100,7 +105,17 @@ export function useSearchState() {
 
     typingTimeoutRef.current = setTimeout(() => {
       setIsUserTyping(false);
-    }, 1000);
+      setFilters({ ...filtersRef.current, search: value });
+    }, 250);
+  };
+
+  const handleClearSearchText = () => {
+    if (typingTimeoutRef.current) {
+      clearTimeout(typingTimeoutRef.current);
+    }
+    setIsUserTyping(false);
+    setSearchValue('');
+    setFilters({ ...filtersRef.current, search: '' });
   };
 
   const handleInputBlur = () => {
@@ -133,6 +148,7 @@ export function useSearchState() {
     handleScopeToggle,
     handleClearFilters,
     handleSearchInputChange,
+    handleClearSearchText,
     handleInputBlur,
     setIsUserTyping,
     setSearchValue,
