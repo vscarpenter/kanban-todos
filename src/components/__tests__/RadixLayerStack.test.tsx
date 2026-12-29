@@ -93,4 +93,18 @@ describe('DropdownMenu and Dialog share one Radix layer stack', () => {
 
     expect(document.body.style.pointerEvents).toBe('');
   });
+
+  it('guards capture pointerdown while a dialog is closed without trapping outside clicks', () => {
+    vi.useFakeTimers();
+    try {
+      const { rerender } = render(<MenuThenDialog menuOpen={false} dialogOpen />);
+      rerender(<MenuThenDialog menuOpen={false} dialogOpen={false} />);
+
+      document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+      vi.advanceTimersByTime(10);
+      expect(document.body.style.pointerEvents).toBe('');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

@@ -247,4 +247,73 @@ describe('SearchBar - Cross-board Search', () => {
     expect(searchInput).toHaveValue('');
     expect(mockSetFilters).toHaveBeenCalledWith(expect.objectContaining({ search: '' }));
   });
+
+  it('debounces search input changes after 250ms', () => {
+    vi.useFakeTimers();
+    try {
+      render(<SearchBar />);
+
+      const searchInput = screen.getByRole('searchbox');
+      fireEvent.change(searchInput, { target: { value: 'sprint' } });
+
+      expect(mockSetFilters).not.toHaveBeenCalled();
+
+      vi.advanceTimersByTime(250);
+      expect(mockSetFilters).toHaveBeenCalledWith(expect.objectContaining({ search: 'sprint' }));
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('flushes pending search query immediately on blur instead of dropping it', () => {
+    vi.useFakeTimers();
+    try {
+      render(<SearchBar />);
+
+      const searchInput = screen.getByRole('searchbox');
+      fireEvent.change(searchInput, { target: { value: 'urgent' } });
+      expect(mockSetFilters).not.toHaveBeenCalled();
+
+      fireEvent.blur(searchInput);
+      expect(mockSetFilters).toHaveBeenCalledTimes(1);
+      expect(mockSetFilters).toHaveBeenCalledWith(expect.objectContaining({ search: 'urgent' }));
+
+      // Timer was cleared on blur, so advancing does not trigger a duplicate call
+      vi.advanceTimersByTime(500);
+      expect(mockSetFilters).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('does not trigger setFilters on blur when no search edit is pending', () => {
+    render(<SearchBar />);
+
+    const searchInput = screen.getByRole('searchbox');
+    fireEvent.focus(searchInput);
+    fireEvent.blur(searchInput);
+
+    expect(mockSetFilters).not.toHaveBeenCalled();
+  });
+
+  it('shows and removes inline status and priority chips when the filter popover is closed', () => {
+    mockTaskStore.filters = {
+      search: '',
+      status: 'todo',
+      priority: 'high',
+      tags: [],
+      crossBoardSearch: false,
+    };
+
+    render(<SearchBar />);
+
+    const removeStatus = screen.getByRole('button', { name: 'Remove Status: todo' });
+    const removePriority = screen.getByRole('button', { name: 'Remove Priority: high' });
+
+    fireEvent.click(removeStatus);
+    expect(mockSetFilters).toHaveBeenCalledWith(expect.objectContaining({ status: undefined }));
+
+    fireEvent.click(removePriority);
+    expect(mockSetFilters).toHaveBeenCalledWith(expect.objectContaining({ priority: undefined }));
+  });
 });

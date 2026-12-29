@@ -50,4 +50,37 @@ describe('SettingsDialog vs. concurrent external settings updates', () => {
 
     expect(notificationsSwitch).toBeChecked();
   });
+
+  it('supports Advanced toggle, sticky Save/Cancel/Reset flows, and App Reset trigger', async () => {
+    const onOpenChange = vi.fn();
+    render(<SettingsDialog open onOpenChange={onOpenChange} />);
+
+    // Clean Cancel closes directly without warning dialog
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+
+    // Toggle Advanced to expose Shortcuts section
+    fireEvent.click(screen.getByRole('button', { name: /advanced/i }));
+    expect(screen.getByRole('switch', { name: 'Keyboard shortcuts' })).toBeChecked();
+
+    // Dirty edit triggers Unsaved Changes dialog on Cancel
+    fireEvent.click(screen.getByRole('switch', { name: 'Keyboard shortcuts' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.getByRole('heading', { name: 'Unsaved Changes' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Keep Editing' }));
+
+    // Save Changes persists the dirty settings
+    fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+    await waitFor(() => {
+      expect(useSettingsStore.getState().settings.enableKeyboardShortcuts).toBe(false);
+    });
+
+    // Reset Settings opens confirmation dialog; App Reset opens app reset dialog
+    fireEvent.click(screen.getByRole('button', { name: 'Reset Settings' }));
+    expect(screen.getByRole('heading', { name: 'Reset Settings' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reset App to Default' }));
+    expect(screen.getByRole('heading', { name: /reset application/i })).toBeInTheDocument();
+  });
 });
